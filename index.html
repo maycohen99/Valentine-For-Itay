@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Itay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffdde1;
+            /* More visible Light Pink */
+            --primary-color: #ff4d6d;
+            --secondary-color: #ff8fa3;
+            --text-color: #590d22;
+            --btn-yes-bg: #4CAF50;
+            /* Green for Yes */
+            --btn-no-bg: #ef233c;
+            /* Red for No */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            /* Prevent scrolling when button moves */
+            text-align: center;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            color: var(--text-color);
+            margin-bottom: 2rem;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+            /* Context for button positioning if needed */
+        }
+
+        button {
+            padding: 12px 32px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #btn-yes {
+            background-color: var(--btn-yes-bg);
+            color: white;
+        }
+
+        #btn-yes:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        #btn-no {
+            background-color: var(--btn-no-bg);
+            color: white;
+            position: relative;
+            /* Starts relative, becomes absolute when hovering */
+            transition: all 0.1s ease-out;
+            /* Smooth but fast movement */
+        }
+
+        .shy-text {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            font-style: italic;
+            opacity: 0;
+            animation: fadeIn 2s ease-in-out 1s forwards;
+        }
+
+        /* Celebration State */
+        .hidden {
+            display: none !important;
+        }
+
+        #celebration-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: popIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        #celebration-container h1 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .gif-container {
+            max-width: 90%;
+            width: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .gif-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            button {
+                padding: 10px 24px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Proposal Screen -->
+    <div id="proposal-container" class="container">
+        <h1>Itay, will you be my Valentine?</h1>
+
+        <div class="button-group">
+            <button id="btn-yes">Yes</button>
+            <button id="btn-no">No</button>
+        </div>
+
+        <p class="shy-text">"No" seems a bit shy</p>
+    </div>
+
+    <!-- Celebration Screen -->
+    <div id="celebration-container" class="hidden">
+        <h1>Yay! ❤️</h1>
+        <div class="gif-container">
+            <!-- Using a reliable Giphy text ID for a celebration/happy dance -->
+            <img src="https://media.giphy.com/media/l4pTfx2qLszoacZRS/giphy.gif" alt="Celebration Dance">
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btnYes = document.getElementById('btn-yes');
+            const btnNo = document.getElementById('btn-no');
+            const proposalContainer = document.getElementById('proposal-container');
+            const celebrationContainer = document.getElementById('celebration-container');
+            const hoverDevice = window.matchMedia('(hover: hover)');
+
+            // Evasive "No" Button Logic
+            const moveButton = () => {
+                // Get viewport dimensions
+                const viewportWidth = window.innerWidth;
+                const viewportHeight = window.innerHeight;
+
+                // Button dimensions
+                const btnWidth = btnNo.offsetWidth;
+                const btnHeight = btnNo.offsetHeight;
+
+                // Calculate random position
+                // Padding ensures it keeps away from the absolute edges
+                const padding = 20;
+                const maxLeft = viewportWidth - btnWidth - padding;
+                const maxTop = viewportHeight - btnHeight - padding;
+
+                const newLeft = Math.max(padding, Math.floor(Math.random() * maxLeft));
+                const newTop = Math.max(padding, Math.floor(Math.random() * maxTop));
+
+                // Apply new position
+                btnNo.style.position = 'fixed'; // Switch to fixed to move freely
+                btnNo.style.left = newLeft + 'px';
+                btnNo.style.top = newTop + 'px';
+            };
+
+            // Trigger on mouseover (desktop)
+            btnNo.addEventListener('mouseover', () => {
+                if (hoverDevice.matches) {
+                    moveButton();
+                }
+            });
+
+            // Trigger on click/tap (mobile/touch) as fallback if they manage to tap it
+            btnNo.addEventListener('click', (e) => {
+                e.preventDefault(); // Don't actually "click"
+                moveButton();
+            });
+
+            // Also trigger on touchstart for better mobile evasiveness
+            btnNo.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                moveButton();
+            });
+
+            // "Yes" Button Logic
+            btnYes.addEventListener('click', () => {
+                // Hide proposal
+                proposalContainer.classList.add('hidden');
+
+                // Show celebration
+                celebrationContainer.classList.remove('hidden');
+
+                // Optional: Fire confetti or other effects here if we added a library
+            });
+        });
+    </script>
+</body>
+
+</html>
